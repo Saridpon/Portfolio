@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="A minimal portfolio homepage template." />
+    <title>Saritphon's Portfolio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <button class="menu-button" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="menu-panel">
+      <span></span><span></span><span></span>
+    </button>
+
+    <aside class="menu-panel" id="menu-panel" aria-hidden="true">
+      <div class="menu-heading">Navigation <span>01</span></div>
+      <nav>
+        <a href="#home">Home</a>
+        <a href="about.html">About</a>
+        <a href="work.html">Selected work <span>↗</span></a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <p class="tarminetine">นักศึกษามหาวิทยาลัยวลัยลักษณ์</p>
+    </aside>
+    <div class="menu-scrim" aria-hidden="true"></div>
+
+    <main id="home">
+      <header class="site-header">
+        <a class="logo" href="index.html" aria-label="Aster home">Saritphon's Portfolio<span>®</span></a>
+        <p style="text-align: center;">Game Developer</p>
+      </header>
+
+      <section class="hero" aria-labelledby="hero-title">
+        <p class="eyebrow tarminetine">นักศึกษามหาวิทยาลัยวลัยลักษณ์</p>
+        <h1 id="hero-title">ยินดีต้อนรับ<br />สู่ <em class="tarminetine">Portfolio</em></h1>
+        <div class="carousel" aria-label="Featured projects carousel">
+          <button class="carousel-arrow previous" type="button" aria-label="Previous project">←</button>
+          <div class="carousel-stage">
+            <article class="slide active" data-index="0">
+              <a class="slide-link" href="game.html" aria-label="Open Mystic Woods project details">
+                <img src="image/Mystics wood.png" alt="Mystic Woods Game Menu" />
+                <div class="project-label"><span>01 / 06</span><strong>Mystic Woods | Infused Arcana</strong><span>Read project article ↗</span></div>
+              </a>
+              <!-- Edit this slide's engine and feature text here. -->
+              <section class="slide-details" aria-label="Mystic Woods project details">
+                <p>Engine / technique <strong>Unity / C# / 2D art</strong></p>
+                <p>Key feature <strong>Scriptable Objects for game data management and and procedural generation
+                </strong></p>
+              </section>
+            </article>
+            <article class="slide" data-index="1">
+              <a class="slide-link" href="bad-apple.html" aria-label="Open Bad Apple in p5.js project details">
+                <img src="image/Badapple.png" alt="BadApple On JS" />
+                <div class="project-label"><span>02 / 06</span><strong>Bad Apple In p5.js</strong><span>Read project article ↗</span></div>
+              </a>
+              <!-- Edit this slide's engine and feature text here. -->
+              <section class="slide-details" aria-label="Bad Apple project details">
+                <p>Engine / technique <strong>p5.js / JavaScript / ASCII art</strong></p>
+                <p>Key feature <strong>the technique to compare pixels to the ascii charecter</strong></p>
+              </section>
+            </article>
+            <article class="slide" data-index="2">
+              <a class="slide-link" href="ascended.html" aria-label="Open Ascended project details">
+                <img src="image/Ascended.jpg" alt="Ascended game cover" />
+                <div class="project-label"><span>03 / 06</span><strong>Ascended</strong><span>Read project article ↗</span></div>
+              </a>
+              <!-- Edit this slide's engine and feature text here. -->
+              <section class="slide-details" aria-label="Ascended project details">
+                <p>Engine / technique <strong>Unity / C# / physics-based movement</strong></p>
+                <p>Key feature <strong>Wall climbing, dashing, and responsive platforming</strong></p>
+              </section>
+            </article>
+            <article class="slide" data-index="3">
+              <a class="slide-link" href="work-in-progress.html" aria-label="Open work in progress project details">
+                <img src="image/D20 Matching.png" alt="DND Matching Game" />
+                <div class="project-label"><span>04 / 06</span><strong>WIP</strong><span>Read project article ↗</span></div>
+              </a>
+              <!-- Edit this slide's engine and feature text here. -->
+              <section class="slide-details" aria-label="Work in progress project details">
+                <p>Engine / technique <strong>Unity / C# / prototype art</strong></p>
+                <p>Key feature <strong>Prototype under active playtest and iteration</strong></p>
+              </section>
+            </article>
+            <article class="slide" data-index="4">
+              <a class="slide-link" href="d20-matching.html" aria-label="Open D20 Matching Game project details">
+                <img src="image/D20 Matching.png" alt="DND Matching Game" />
+                <div class="project-label"><span>05 / 06</span><strong>D20 Matching Game</strong><span>Read project article ↗</span></div>
+              </a>
+              <!-- Edit this slide's engine and feature text here. -->
+              <section class="slide-details" aria-label="D20 Matching Game project details">
+                <p>Engine / technique <strong>Unity / C#</strong></p>
+                <p>Key feature <strong>Tabletop-inspired matching and interaction design</strong></p>
+              </section>
+            </article>
+            <article class="slide" data-index="5">
+              <a class="slide-link" href="other-work.html" aria-label="Open other work details">
+                <img src="image/other work.png" alt="Other Work" />
+                <div class="project-label"><span>06 / 06</span><strong>Other Work</strong><span>Read project article ↗</span></div>
+              </a>
+              <!-- Edit this slide's engine and feature text here. -->
+              <section class="slide-details" aria-label="Other Work project details">
+                <p>Other works<strong>a work and small experiment i have done during my studies and game development, and some are my other interests</strong></p>
+              </section>
+            </article>
+          </div>
+          <button class="carousel-arrow next" type="button" aria-label="Next project">→</button>
+        </div>
+        <div class="carousel-footer"><span class="progress"><i></i></span><p>Use arrows to explore</p></div>
+        <a class="text-link github-link" href="https://github.com/Saridpon?tab=repositories" target="_blank" rel="noopener noreferrer">View GitHub repositories ↗</a>
+      </section>
+
+      <!-- Edit this short introduction and image directly in index.html. -->
+      <section class="index-note" aria-labelledby="index-note-title">
+        <img src="image/Profile.png" alt="Saritphon working as a game developer" />
+        <div class="index-note__copy">
+          <p class="eyebrow">About Me</p>
+          <h2 id="index-note-title">hello world,i'm Saritphon</h2>
+          <p>สวัสดีครับ ผมนายสฤษฎิ์พล เทพรังสฤษฎิ์ และผมมีทักษะเกี่ยวกับการพัฒนาเกมและการเขียนโปรแกรม คุณสามารถดูผลงานในเบื้องหลังการสร้างได้ที่ Achive Selected Work</p>
+        </div>
+      </section>
+
+    </main>
+    <footer id="contact"><span>© 2026 Saritphon's Portfolio</span><a href="mailto:Saridponthewrungsarid@gmail.com">saridponthewrungsarid@gmail.com</a><span>Scroll to begin</span></footer>
+    <script src="script.js"></script>
+  </body>
+</html>
