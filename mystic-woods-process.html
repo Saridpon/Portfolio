@@ -1,57 +1,610 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Mystic Woods Process — Saritphon's Portfolio</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
-</head>
-<body>
-<header class="site-header">
-<a class="logo" href="index.html">Saritphon's Portfolio<span>®</span>
-</a>
-<p>Project process</p>
-<a class="view-work" href="game.html">← Project article</a>
-</header>
-<main class="project-page process-page">
-<p class="eyebrow";>Mystic Woods / Behind the scenes</p>
-<h1>Building<br>
-<em>magic.</em>
-</h1>
-<section class="process-template">
-<div class="process-template__copy"><p class="eyebrow"\>เทคนิคและ Code Breakdown</p><p>ระบบเกมที่ใช้คล่าว ๆ</p><p>Mystic wood เป็นเกมแนว Roguelike top-down Shooting ซึ่งระบบหลัก ๆ ที่ใช้ก็จะมี
-<br>1. Scriptable Object - เป็นระบบที่ใช้ในการสร้างและจัดการข้อมูลของเกม
-<br>2. Procedural Generation - เป็นระบบที่ใช้ในการสร้างแผนที่และวัตถุต่าง ๆ ในเกมแบบสุ่ม
-</p>
-<p>Scriptable Object</p>
-<div id="container" style="white-space:nowrap">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>Mystic Woods Process — Saritphon's Portfolio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="logo" href="index.html">Saritphon's Portfolio<span>®</span></a>
+      <p>Project process</p>
+      <a class="view-work" href="mystic-woods.html">← Project page</a>
+    </header>
+    <main class="project-page process-page">
+      <p class="eyebrow">Mystic Woods / Behind the scenes</p>
+      <section class="process-article code-note" lang="th">
+        <p class="eyebrow">Code Breakdown</p>
+        <p>ระบบหลัก ๆ ที่เป็นเหมือนกระดูกสันหลังของเกม</p>
+        <p>
+          ในเกมนี้นะครับเป็นเกมที่ได้รับต้นแบบและแรงบรรดาลใจมากจากเกมแนว Top-down Roguelike Dungeon Crawler<br />
+          ซึ่งระบบหลัก ๆ ที่เป็นเหมือนกระดูกสันหลังของเกมก็จะมีอยู่ 3 ระบบคือ
+        </p>
+        <p>1. ระบบ Top-Down และ movement</p>
+        <p>
+          เดินด้วย WASD ยิงด้วยปุ่มลูกศร<br />
+          การควบคุมแยกเป็นสองมือ มือซ้ายเดิน มือขวายิง ซึ่งก็ทำให้ผู้เล่นสามารถเดินไปยิงไปได้ด้วยมือ 2 ข้าง
+        </p>
 
-    <div id="image" style="display:inline;">
-        <img src="image/Mystics Wood Code.png" width="30%" height="30%" alt="Mystic Woods Code">
-    </div>
+        <p>Movement: เดินด้วยแรง</p>
+        <p>
+          ผมไม่ได้เลื่อนตำแหน่งตัวละครตรง ๆ โดยใช้ Function Velocity แต่ใช้แรงผลัก <code>Rigidbody</code> ตัวละครจึงค่อย ๆ
+          เร่งตอนออกตัวและค่อย ๆ ชะลอตอนปล่อยปุ่ม<br />
+          ซึ่งเป็นสิ่งที่ผมเรียนรู้มาจากคลิป Dynamic Movement ของเกมแนว Platformer ซึ่งเป็น Experiment จากเกม Ascended
+          ที่ผมทำก่อนหน้านี้
+        </p>
 
-    <div id="texts" style="display:inline; white-space:nowrap;"> 
-        <img src="image/Mystics Wood Code 2.png" width="30%" height="30%" alt="Mystic Woods Code">
-    </div>
+        <pre tabindex="0"><code>void Update()
+{
+    horizontalMovement = Input.GetAxis("Horizontal");
+    verticalMovement = Input.GetAxis("Vertical");
+}
 
-</div>
-<p>
+void FixedUpdate()
+{
+    if (RoomTransition.InProgress) return;
+    float targetSpeed = horizontalMovement * stats.Speed * moveSpeedModifier;
+    <i>//หาความแตกต่างระหว่าง speed สูงสุด และ สปีดล่าสุด</i>
+    float speedDiff = targetSpeed - rb.linearVelocity.x;
+    <i>//คำนวณว่าต้องใช้ค่าความเร่งหรือความเฉื่อยในการกำหนด movement</i>
+    float accelerationRate = (Mathf.Abs(targetSpeed) &gt; 0.01f) ? acceleration : deceleration;
+    float movement = Mathf.Pow(Mathf.Abs(speedDiff) * accelerationRate, velPower) * Mathf.Sign(speedDiff);
+    rb.AddForce(movement * Vector3.right);
+    <i>// ... ทำแบบเดียวกันกับแกน Z สำหรับเดินขึ้นและลง</i>
+}</code></pre>
 
-</p>
+        <h3>Flowchart การทำงาน</h3>
+        <ol class="flow">
+          <li class="end"><div class="node">อ่านปุ่ม W A S D</div></li>
+          <li class="ask" data-down="ไม่ใช่">
+            <div class="node">กำลังเปลี่ยนห้องอยู่ไหม?</div>
+            <span class="exit">ใช่</span>
+            <div class="node side">ยังไม่ขยับ รอเปลี่ยนห้องเสร็จ</div>
+          </li>
+          <li><div class="node">ความเร็วเป้าหมาย = ทิศที่กด × Speed</div></li>
+          <li><div class="node">ส่วนต่าง = ความเร็วเป้าหมาย − ความเร็วตอนนี้</div></li>
+          <li class="ask forked"><div class="node">ยังกดเดินอยู่ไหม?</div></li>
+          <li class="fork">
+            <div class="node"><b>ใช่</b>ใช้ค่า acceleration เพื่อเร่ง</div>
+            <div class="node"><b>ไม่ใช่</b>ใช้ค่า deceleration เพื่อชะลอ</div>
+          </li>
+          <li class="end"><div class="node">ใส่แรงด้วย AddForce ทั้งแกน X และ Z</div></li>
+        </ol>
+        <h3>อธิบายทีละขั้น</h3>
+        <ol class="code-points">
+          <li>
+            <code>Input.GetAxis</code> ให้ค่าระหว่าง -1 ถึง 1 เช่น กด D ค้างไว้ ค่าจะค่อย ๆ ขึ้นไปถึง 1 เป็นการหาว่า
+            Movement นั้นไปในทิศทาง Positive หรือ Negative
+          </li>
+          <li><code>speedDiff</code> คือความเร็วที่ยังขาดอยู่ ยิ่งขาดมากยิ่งผลักแรง พอใกล้ถึงเป้าหมาย แรงก็เบาลงเอง</li>
+          <li>พอปล่อยปุ่ม ความเร็วเป้าหมายจะกลายเป็น 0 ส่วนต่างจึงติดลบเมื่อเทียบกับทิศที่เดินอยู่ และกลายเป็นแรงเบรก</li>
+          <li>
+            <code>Mathf.Sign</code> ใส่ทิศกลับเข้าไป เพราะ <code>Mathf.Abs</code> ตัดเครื่องหมายบวกลบออกไปก่อนหน้านี้
+          </li>
+        </ol>
+        <p>ระบบการยิง 4 ทิศ</p>
+        <p>
+          กดลูกศรค้างไว้แล้วตัวละครจะยิงต่อเนื่องโดย interval เป็น Attack speed หรือ Shot Cooldown ที่จะมาจาก Scriptable
+          Object<br />
+          แล้วกระสุนก็ได้ความเร็วของผู้เล่นติดไปด้วย ถ้าเดินไปทางขวาแล้วยิงขึ้น กระสุนจะบินเฉียงไปทางขวา
+        </p>
+        <figure>
+          <svg viewBox="0 0 620 440" role="img" aria-label="ผู้เล่นเดินไปทางขวาแล้วยิงขึ้น กระสุนจึงบินเฉียงขึ้นไปทางขวา">
+            <rect width="620" height="440" />
+            <image href="image/code/mystic-woods-witch-back.png" x="120" y="260" width="100" height="165" />
+            <path
+              fill="none"
+              stroke="#080808"
+              stroke-width="3"
+              stroke-dasharray="9 8"
+              d="M170 60H355M360 240V65"
+            />
+            <path fill="none" stroke="#e51924" stroke-width="10" d="M170 245L170 73" />
+            <path fill="#e51924" d="M170 55L188 83L152 83Z" />
+            <path fill="none" stroke="#1769aa" stroke-width="10" d="M232 240L344 240" />
+            <path fill="#1769aa" d="M362 240L334 258L334 222Z" />
+            <path fill="none" stroke="#080808" stroke-width="10" d="M182 238L349 68" />
+            <path fill="#080808" d="M362 55L355 88L330 62Z" />
+            <circle cx="385" cy="34" r="17" fill="#e51924" stroke="#080808" stroke-width="4" />
+            <text
+              x="155"
+              y="150"
+              style="
+                font:
+                  26px 'Mitr Thai',
+                  Arial,
+                  sans-serif;
+                fill: #e51924;
+                text-anchor: end;
+              "
+            >
+              ทิศที่ยิง
+            </text>
+            <text
+              x="380"
+              y="250"
+              style="
+                font:
+                  26px 'Mitr Thai',
+                  Arial,
+                  sans-serif;
+                fill: #1769aa;
+                text-anchor: start;
+              "
+            >
+              ความเร็วที่ผู้เล่นเดิน
+            </text>
+            <text
+              x="415"
+              y="43"
+              style="
+                font:
+                  26px 'Mitr Thai',
+                  Arial,
+                  sans-serif;
+                fill: #080808;
+                text-anchor: start;
+              "
+            >
+              กระสุนบินเฉียง
+            </text>
+          </svg>
+          <figcaption>กระสุนบินตามผลรวมของทิศที่ยิงกับความเร็วที่ผู้เล่นเดิน</figcaption>
+        </figure>
+        <h3>โค้ดส่วนสำคัญ</h3>
+        <p class="code-source">ย่อจาก FireBullet.cs (Unity / C#)</p>
+        <pre tabindex="0"><code>void fireUpLeft()
+{
+    if (Input.GetKey(KeyCode.UpArrow))
+    {
+        pivotTransform.localEulerAngles = new Vector3(0, -180, 0);
+    }
+    if (Input.GetKey(KeyCode.UpArrow) &amp;&amp; Time.time &gt; nextFire)
+    {
+        nextFire = Time.time + playerStats.ShotCooldown;
+        pbx = 0;
+        pby = rightOrUp * playerStats.BulletSpeed;
 
-<p>ในส่วนนี้จะมีการใช้ Scriptable Object ในการสร้างและจัดการข้อมูลของเกม ซึ่งในส่วนตรงนี้คือ โค้ดสำหรับ Stat ของ Player โดยที่จะมี Base Stat และ Current Stat ซึ่งสร้างให้แก้ไขได้ง่ายสำหรับการปรับแต่งในอนาคต</p>
+        CreatePlayerBullet(
+            pbx + rb.linearVelocity.x,
+            pby + rb.linearVelocity.z
+        );
+    }
+}
 
+void CreatePlayerBullet(float velocityX, float velocityY)
+{
+    GameObject bullet = Instantiate(
+        playerBulletPrefab,
+        shotpointTransform.position,
+        Quaternion.identity
+    );
+    BulletShotMovement bulletMovement = bullet.GetComponent&lt;BulletShotMovement&gt;();
+    bulletMovement.Initialize(velocityX, velocityY, playerStats.Damage,
+        playerStats.BulletLifetime, Owns(ItemData.Effect.ChargeBulletTattoo));
+}</code></pre>
+        <h3>Flowchart การทำงาน</h3>
+        <ol class="flow">
+          <li class="end"><div class="node">กดปุ่มลูกศรค้างไว้</div></li>
+          <li><div class="node">หมุนจุดยิงไปทางที่กด</div></li>
+          <li class="ask" data-down="พ้นแล้ว">
+            <div class="node">พ้นช่วง Cooldown แล้วไหม?</div>
+            <span class="exit">ยัง</span>
+            <div class="node side">ยังไม่ยิง รอเช็กรอบถัดไป</div>
+          </li>
+          <li><div class="node">ตั้งเวลาที่ยิงนัดต่อไปได้</div></li>
+          <li><div class="node">ความเร็วกระสุน = ทิศที่ยิง + ความเร็วผู้เล่น</div></li>
+          <li><div class="node">สร้างกระสุนด้วย Instantiate แล้วส่งค่าให้</div></li>
+          <li class="end"><div class="node">กระสุนบินจนโดนศัตรูหรือหมดเวลา</div></li>
+        </ol>
 
+        <ol class="code-points">
+          <li>
+            <code>nextFire</code> คือเวลาที่ยิงนัดต่อไปได้ ยิงเสร็จก็เลื่อนออกไปเท่ากับ <code>ShotCooldown</code> ทั้ง 4
+            ทิศใช้ตัวแปรนี้ร่วมกัน
+          </li>
+          <li>
+            <code>pbx</code> และ <code>pby</code> คือความเร็วกระสุนในแนวนอนและแนวตั้งของจอ จากนั้นบวก
+            <code>rb.linearVelocity</code> ซึ่งเป็นความเร็วของผู้เล่น
+          </li>
+          <li>
+            <code>Initialize()</code> ส่งความเร็ว ดาเมจ และอายุกระสุนไปให้กระสุน ค่าพวกนี้มาจาก
+            <code>PlayerStats</code> พอเก็บไอเทมที่เพิ่มค่าพลัง กระสุนก็เปลี่ยนตามโดยไม่ต้องแก้โค้ดยิง
+          </li>
+        </ol>
+        <p>2. ระบบ Stat และ Item</p>
+        <p>เก็บค่าของตัวละครและไอเทมด้วย <strong>Scriptable Object</strong></p>
+        <p>
+          Scriptable Object คือไฟล์เก็บข้อมูลของ Unity ที่แก้ตัวเลขใน Inspector ได้เลยโดยไม่ต้องแก้โค้ด ในเกมนี้ผมใช้อยู่ 2
+          แบบ<br />
+          <code>CharacterStats</code> เก็บค่าพื้นฐานของผู้เล่นและศัตรู ส่วน
+          <code>ItemData</code> เก็บว่าไอเทมแต่ละชิ้นเพิ่มหรือลดค่าอะไรบ้าง
+        </p>
+        <figure>
+          <svg
+            viewBox="0 0 620 400"
+            role="img"
+            aria-label="Damage 3.5 บวก 5 เป็น 8.5 และ Cooldown 0.8 บวก 1 เป็น 1.8 หลังเก็บ ScopeLens"
+          >
+            <rect width="620" height="400" />
+            <image href="image/code/mystic-woods-witch-front.png" x="170" y="22" width="90" height="125" />
+            <image href="image/code/mystic-woods-scope-lens.png" x="312" y="27" width="110" height="115" />
+            <image href="image/code/mystic-woods-witch-front.png" x="485" y="22" width="90" height="125" />
+            <text
+              x="215"
+              y="185"
+              style="
+                font:
+                  24px 'Mitr Thai',
+                  Arial,
+                  sans-serif;
+                fill: #080808;
+                text-anchor: middle;
+              "
+            >
+              ค่าพื้นฐาน
+            </text>
+            <text
+              x="367"
+              y="185"
+              style="
+                font:
+                  24px 'Mitr Thai',
+                  Arial,
+                  sans-serif;
+                fill: #080808;
+                text-anchor: middle;
+              "
+            >
+              ScopeLens
+            </text>
+            <text
+              x="530"
+              y="185"
+              style="
+                font:
+                  24px 'Mitr Thai',
+                  Arial,
+                  sans-serif;
+                fill: #080808;
+                text-anchor: middle;
+              "
+            >
+              ค่าใหม่
+            </text>
+            <path stroke="#080808" stroke-width="3" d="M20 210H600" />
+            <text
+              x="22"
+              y="261"
+              style="
+                font:
+                  26px 'Mitr Thai',
+                  Arial,
+                  sans-serif;
+                fill: #080808;
+                text-anchor: start;
+              "
+            >
+              Damage
+            </text>
+            <text
+              x="215"
+              y="263"
+              style="
+                font:
+                  34px 'Mitr Thai',
+                  Arial,
+                  sans-serif;
+                fill: #080808;
+                text-anchor: middle;
+              "
+            >
+              3.5
+            </text>
+            <text
+              x="367"
+              y="263"
+              style="
+                font:
+                  34px 'Mitr Thai',
+                  Arial,
+                  sans-serif;
+                fill: #c4121c;
+                text-anchor: middle;
+              "
+            >
+              + 5
+            </text>
+            <text
+              x="530"
+              y="263"
+              style="
+                font:
+                  34px 'Mitr Thai',
+                  Arial,
+                  sans-serif;
+                fill: #080808;
+                text-anchor: middle;
+              "
+            >
+              8.5
+            </text>
+            <path stroke="#080808" stroke-width="3" d="M20 292H600" />
+            <text
+              x="22"
+              y="343"
+              style="
+                font:
+                  26px 'Mitr Thai',
+                  Arial,
+                  sans-serif;
+                fill: #080808;
+                text-anchor: start;
+              "
+            >
+              Cooldown
+            </text>
+            <text
+              x="215"
+              y="345"
+              style="
+                font:
+                  34px 'Mitr Thai',
+                  Arial,
+                  sans-serif;
+                fill: #080808;
+                text-anchor: middle;
+              "
+            >
+              0.8
+            </text>
+            <text
+              x="367"
+              y="345"
+              style="
+                font:
+                  34px 'Mitr Thai',
+                  Arial,
+                  sans-serif;
+                fill: #c4121c;
+                text-anchor: middle;
+              "
+            >
+              + 1
+            </text>
+            <text
+              x="530"
+              y="345"
+              style="
+                font:
+                  34px 'Mitr Thai',
+                  Arial,
+                  sans-serif;
+                fill: #080808;
+                text-anchor: middle;
+              "
+            >
+              1.8
+            </text>
+          </svg>
+          <figcaption>ScopeLens เพิ่ม Damage แต่ทำให้ยิงช้าลง ค่าพื้นฐานกับโบนัสมาจากคนละไฟล์แล้วนำมารวมกัน</figcaption>
+        </figure>
+        <h3>โค้ดส่วนสำคัญ</h3>
+        <p class="code-source">ย่อจาก CharacterStats.cs, ItemData.cs และ PlayerStats.cs (Unity / C#)</p>
+        <pre tabindex="0"><code><i>// ค่าพื้นฐานของตัวละคร</i>
+[CreateAssetMenu(menuName = "Stats/Character Stats", fileName = "CharacterStats")]
+public sealed class CharacterStats : ScriptableObject
+{
+    public int maxHealth = 6;
+    public float speed = 3f;
+    public float damage = 1f;
+    public float shotCooldown = 0.8f;
+}
 
-</div>
-</section>
-</main>
-<footer>
-<span>© 2026 Saritphon's Portfolio</span>
-<a href="work.html">All work</a>
-<span>Mystic Woods process</span>
-</footer>
-</body>
+<i>// ข้อมูลของไอเทม 1 ชิ้น</i>
+[CreateAssetMenu(fileName = "NewItem", menuName = "Items/Item")]
+public class ItemData : ScriptableObject
+{
+    public string itemName;
+    public Sprite icon;
+    public float damageBonus;
+    public float speedBonus;
+    public float fireRateBonus;
+    public int maxHealthBonus;
+    public int coinValue;
+}
+
+<i>// รวมค่าพื้นฐานกับโบนัสจากไอเทมทุกชิ้น</i>
+public void Recalculate(IEnumerable&lt;ItemData&gt; items)
+{
+    Damage = stats.damage;
+    Speed = stats.speed;
+    ShotCooldown = stats.shotCooldown;
+    int maxHealth = stats.maxHealth;
+
+    foreach (var item in items)
+    {
+        if (item == null) continue;
+        Damage += item.damageBonus;
+        Speed += item.speedBonus;
+        ShotCooldown -= item.fireRateBonus;
+        maxHealth += item.maxHealthBonus;
+    }
+
+    ShotCooldown = Mathf.Max(0f, ShotCooldown);
+    GetComponent&lt;Health&gt;().SetMaxHealth(maxHealth);
+}</code></pre>
+        <h3>Flowchart การทำงาน</h3>
+        <ol class="flow">
+          <li class="end"><div class="node">ผู้เล่นเก็บไอเทม</div></li>
+          <li><div class="node">เพิ่มไอเทมลงใน Inventory</div></li>
+          <li><div class="node">ตั้ง Stat กลับเป็นค่าพื้นฐานจาก CharacterStats</div></li>
+          <li><div class="node">บวกโบนัสจาก ItemData ของไอเทม 1 ชิ้น</div></li>
+          <li class="ask" data-down="ครบ">
+            <div class="node">บวกครบทุกชิ้นแล้วไหม?</div>
+            <span class="exit">ยัง</span>
+            <div class="node side">↺ กลับไปบวกชิ้นถัดไป</div>
+          </li>
+          <li><div class="node">กัน Cooldown ไม่ให้ต่ำกว่า 0</div></li>
+          <li class="end"><div class="node">ใช้ Stat ใหม่เดินและยิงได้ทันที</div></li>
+        </ol>
+        <h3>อธิบายทีละขั้น</h3>
+        <ol class="code-points">
+          <li>
+            ตัวเลขใน <code>CharacterStats</code> เป็นแค่ค่าตั้งต้นตอนสร้างไฟล์ ค่าจริงตั้งใน Inspector เช่น ไฟล์ของผู้เล่นใช้
+            Damage 3.5
+          </li>
+          <li>
+            <code>Recalculate()</code> เริ่มจากค่าพื้นฐานใหม่ทุกครั้ง แล้วค่อยบวกไอเทมทั้งหมด ค่าจึงไม่บวกซ้ำ และถ้าเอาไอเทมออก
+            ค่าก็กลับมาถูกต้องเอง
+          </li>
+          <li>
+            <code>fireRateBonus</code> เอาไปลบออกจาก Cooldown เลขบวกจึงทำให้ยิงเร็วขึ้น ส่วน ScopeLens ใส่ไว้ -1
+            เลยยิงช้าลง 1 วินาที แลกกับ Damage ที่เพิ่มขึ้น 5
+          </li>
+          <li>
+            โค้ดแค่อ่านค่าจากไฟล์ แล้วเก็บผลรวมไว้ใน <code>PlayerStats</code> ไฟล์ค่าพื้นฐานจึงไม่ถูกแก้ระหว่างเล่น
+            เริ่มเกมใหม่ก็กลับมาเท่าเดิม
+          </li>
+        </ol>
+
+        <p>Procedural Dungeon</p>
+        <p>
+          แผนที่ใน Mystic Woods สุ่มใหม่ทุกครั้ง ผมเลยวางห้องบอสไว้ล่วงหน้าไม่ได้ ถ้าสุ่มตำแหน่งไปเลย บอสก็อาจโผล่มาติดกับห้องแรก
+        </p>
+        <p>วิธีแก้คือให้เกมวัดก่อนว่าแต่ละห้องต้องเดินผ่านกี่ห้องจากห้อง Start แล้วเลือกห้องทางตันที่ไกลที่สุดเป็นห้องบอส</p>
+        <figure>
+          <svg
+            viewBox="0 0 620 450"
+            role="img"
+            aria-label="แผนที่จำลอง 10 ห้อง ตัวเลขคือระยะจากห้อง Start ห้อง Boss อยู่ไกลสุดที่ระยะ 4"
+          >
+            <line x1="200" y1="270" x2="200" y2="170" />
+            <line x1="200" y1="170" x2="200" y2="70" />
+            <line x1="200" y1="270" x2="310" y2="270" />
+            <line x1="310" y1="270" x2="420" y2="270" />
+            <line x1="420" y1="270" x2="420" y2="170" />
+            <line x1="420" y1="170" x2="530" y2="170" />
+            <line x1="200" y1="270" x2="90" y2="270" />
+            <line x1="200" y1="270" x2="200" y2="370" />
+            <line x1="200" y1="370" x2="310" y2="370" />
+            <g class="start">
+              <rect x="162" y="236" width="76" height="68" />
+              <text x="200" y="272">0</text>
+              <text class="name" x="200" y="293">Start</text>
+            </g>
+            <g class="">
+              <rect x="162" y="136" width="76" height="68" />
+              <text x="200" y="180">1</text>
+            </g>
+            <g class="">
+              <rect x="162" y="36" width="76" height="68" />
+              <text x="200" y="80">2</text>
+            </g>
+            <g class="">
+              <rect x="272" y="236" width="76" height="68" />
+              <text x="310" y="280">1</text>
+            </g>
+            <g class="">
+              <rect x="382" y="236" width="76" height="68" />
+              <text x="420" y="280">2</text>
+            </g>
+            <g class="">
+              <rect x="382" y="136" width="76" height="68" />
+              <text x="420" y="180">3</text>
+            </g>
+            <g class="boss">
+              <rect x="492" y="136" width="76" height="68" />
+              <text x="530" y="172">4</text>
+              <text class="name" x="530" y="193">Boss</text>
+            </g>
+            <g class="">
+              <rect x="52" y="236" width="76" height="68" />
+              <text x="90" y="280">1</text>
+            </g>
+            <g class="">
+              <rect x="162" y="336" width="76" height="68" />
+              <text x="200" y="380">1</text>
+            </g>
+            <g class="">
+              <rect x="272" y="336" width="76" height="68" />
+              <text x="310" y="380">2</text>
+            </g>
+          </svg>
+          <figcaption>ภาพจำลองแผนที่ ตัวเลขคือจำนวนประตูที่ต้องผ่านจากห้อง Start ห้องที่ไกลสุดกลายเป็นห้องบอส</figcaption>
+        </figure>
+        <h3>โค้ดส่วนสำคัญ</h3>
+        <p class="code-source">ย่อจาก DungeonData.cs และ DungeonLayoutGenerator.cs (Unity / C#)</p>
+        <pre tabindex="0"><code>public void MeasureDistances()
+{
+    foreach (var room in rooms) room.distance = -1;
+    Start.distance = 0;
+    var queue = new Queue&lt;DungeonRoom&gt;();
+    queue.Enqueue(Start);
+    while (queue.Count &gt; 0)
+    {
+        var room = queue.Dequeue();
+        foreach (var door in room.doors)
+        {
+            if (door.target.distance &gt;= 0) continue;
+            door.target.distance = room.distance + 1;
+            queue.Enqueue(door.target);
+        }
+    }
+}
+
+<i>// เลือกห้องบอส</i>
+int farthest = data.rooms.Max(room =&gt; room.distance);
+var deadEnds = Shuffle(data.DeadEnds);
+var lair = deadEnds.Find(room =&gt; room.distance == farthest
+    &amp;&amp; boss.HasDoor(room.doors[0].direction));</code></pre>
+        <h3>Flowchart การทำงาน</h3>
+        <ol class="flow">
+          <li class="end"><div class="node">ให้ห้อง Start มีระยะ 0 แล้วใส่ลงในคิว</div></li>
+          <li class="ask" data-down="มี">
+            <div class="node">ในคิวยังมีห้องเหลือไหม?</div>
+            <span class="exit">ไม่มี</span>
+            <div class="node side">วัดครบแล้ว เลือกห้องทางตันที่ไกลสุดเป็นห้องบอส</div>
+          </li>
+          <li><div class="node">หยิบห้องแรกออกจากคิว มาดูทีละห้อง</div></li>
+          <li class="ask" data-down="ยังไม่เคย">
+            <div class="node">ห้องนี้ประตูเคยวัดแล้วไหม?</div>
+            <span class="exit">เคยแล้ว</span>
+            <div class="node side">ข้ามไปห้องถัดไป</div>
+          </li>
+          <li><div class="node">ระยะห้องใหม่ = ระยะห้องนี้ + 1 แล้วเอาไปต่อท้ายคิว</div></li>
+          <li class="loop"><div class="node">↺ ดูประตูครบแล้ว กลับไปเช็กคิวอีกครั้ง</div></li>
+        </ol>
+        <h3>อธิบายทีละขั้น</h3>
+        <ol class="code-points">
+          <li>เริ่มจากตั้งทุกห้องเป็น <code>-1</code> ซึ่งแปลว่ายังไม่ได้วัด แล้วให้ห้อง Start เป็น <code>0</code></li>
+          <li><code>Queue</code>ห้องที่เข้ามาก่อนได้ตรวจก่อน เกมจึงวัดห้องใกล้ครบก่อนขยับไปห้องที่ไกลกว่า</li>
+          <li>สุดท้ายหาห้องทางตันที่มีระยะมากที่สุดและมีประตูตรงกับห้องบอส ถ้าไม่มีห้องไหนเหมาะ เกมจะสุ่มแผนที่ใหม่</li>
+        </ol>
+        <p>
+          นอกจากนี้ Procedural จำสร้าง Dungeon โดยคำนึงจาก Factor ในส่วนของ จำนวนห้อง,ห้องDeadend,ห้องพิเศษ
+          และการแตกแขนงของสายต่าง ๆ ของห้อง และอื่นถึงระบบจะยังไม่ Polish ดีหนักแต่ตอนนี้ก็ถือว่า Get the job done
+        </p>
+      </section>
+      <a
+        class="next-page-link"
+        href="https://github.com/Saridpon/Mystics-wood---Infused-Arcana"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        View GitHub repository <span>↗</span>
+      </a>
+    </main>
+    <footer>
+      <span>© 2026 Saritphon's Portfolio</span>
+      <a href="work.html">All work</a>
+      <span>Mystic Woods process</span>
+    </footer>
+  </body>
 </html>

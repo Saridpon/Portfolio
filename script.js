@@ -9,7 +9,9 @@ function setMenu(open) {
 }
 menuButton?.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
 scrim?.addEventListener('click', () => setMenu(false));
-document.addEventListener('keydown', (event) => { if (event.key === 'Escape') setMenu(false); });
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') setMenu(false);
+});
 
 const slides = [...document.querySelectorAll('.slide')];
 const progress = document.querySelector('.progress i');
@@ -28,17 +30,16 @@ document.addEventListener('keydown', (event) => {
 });
 
 const processPages = {
-  'game.html': ['mystic-woods-process.html', 'Behind the scenes: Mystic Woods'],
+  'mystic-woods.html': ['mystic-woods-process.html', 'Behind the scenes: Mystic Woods'],
   'bad-apple.html': ['bad-apple-process.html', 'Behind the scenes: Bad Apple'],
   'ascended.html': ['ascended-process.html', 'Behind the scenes: Ascended'],
-  'work-in-progress.html': ['work-in-progress-process.html', 'Behind the scenes: WIP'],
+  'oc-crawler.html': ['oc-crawler-process.html', 'Behind the scenes: OC Crawler'],
   'd20-matching.html': ['d20-matching-process.html', 'Behind the scenes: D20 Matching'],
   'other-work.html': ['other-work-process.html', 'Behind the scenes: Other Work'],
 };
 
 const currentPage = window.location.pathname.split('/').pop() || 'index.html';
 const processPage = processPages[currentPage];
-document.querySelectorAll('.project-card .video-link').forEach((videoLink) => videoLink.remove());
 let referrerMeta = document.querySelector('meta[name="referrer"]');
 if (!referrerMeta) {
   referrerMeta = document.createElement('meta');
@@ -48,50 +49,53 @@ if (!referrerMeta) {
 referrerMeta.content = 'strict-origin-when-cross-origin';
 
 const projectEmbeds = {
-  'game.html': { name: 'Mystic Woods', itchSrc: '', youtubeSrc: '' },
-  'bad-apple.html': { name: 'Bad Apple in p5.js', itchSrc: '', youtubeSrc: 'https://www.youtube.com/embed/1_MYwNaXWIo?si=Myu9FFR0BHccjI-Y', p5EditorUrl: 'https://editor.p5js.org/Saritphon/sketches/Qvlw_-7pz' },
-  'ascended.html': { name: 'Ascended', itchSrc: 'https://itch.io/embed-upload/15036882?color=333333', youtubeSrc: 'https://www.youtube.com/embed/vynwzocZBfg?si=SojDn0vZbgQEYUO4' },
-  'work-in-progress.html': { name: 'Work in Progress', itchSrc: '', youtubeSrc: '' },
-  'd20-matching.html': { name: 'D20 Matching Game', itchSrc: '', youtubeSrc: '' },
-  'other-work.html': { name: 'Other Work', itchSrc: '', youtubeSrc: '' },
+  'mystic-woods.html': {
+    name: 'Mystic Woods',
+    gameSrc: 'https://itch.io/embed-upload/21914254?color=333333',
+    youtubeSrc: 'https://youtu.be/r2pntseYOII',
+  },
+  'bad-apple.html': {
+    name: 'Bad Apple in p5.js',
+    gameSrc: '',
+    youtubeSrc: 'https://www.youtube.com/embed/1_MYwNaXWIo?si=Myu9FFR0BHccjI-Y',
+    p5EditorUrl: 'https://editor.p5js.org/Saritphon/sketches/Qvlw_-7pz',
+  },
+  'ascended.html': {
+    name: 'Ascended',
+    gameSrc: 'https://itch.io/embed-upload/15036882?color=333333',
+    youtubeSrc: 'https://youtu.be/q_8YXK-ahv0?si=mN4FGeFsEOibsNcZ',
+  },
+  'oc-crawler.html': {
+    name: 'OC Crawler',
+    gameSrc: 'https://saridpon.github.io/OC-Crawler-Test-host/',
+    youtubeSrc: 'https://youtu.be/Le8sNHJDgVE',
+  },
+  'd20-matching.html': { name: 'D20 Matching Game', gameSrc: 'https://itch.io/embed-upload/21953751?color=333333', youtubeSrc: 'https://youtu.be/R9doE1HryWo?si=E8pjcH2cFmK6nu3B' },
 };
 
-/*
-  PROJECT GALLERY IMAGES
-  Change only the three image paths below when adding your own screenshots.
-  Example: 'image/my-game-screenshot-1.png'
-*/
+// Three gallery images for each project page.
 const projectGalleryImages = {
-  'game.html': [
-    'image/Mystics wood.png',
-    'image/Mystics wood.png',
-    'image/Mystics wood.png',
+  'mystic-woods.html': [
+    'image/Mystics wood/Mystics wood Preview1.png',
+    'image/Mystics wood/Mystics wood Preview2.png',
+    'image/Mystics wood/Mystics wood Preview3.png',
   ],
   'bad-apple.html': [
-    'image/Badapple/Badapple Pic1.png',
-    'image/Badapple/Badapple Pic2.png',
-    'image/Badapple/Badapple Pic3.png',
+    'image/Badapple/Badapple Preview1.png',
+    'image/Badapple/Badapple Preview2.png',
+    'image/Badapple/Badapple Preview3.png',
   ],
   'ascended.html': [
-    'image/ascened pic/Pic 1.png',
-    'image/ascened pic/Pic 2.png',
-    'image/ascened pic/Pic 3.png',
+    'image/Ascended/Ascended Preview1.png',
+    'image/Ascended/Ascended Preview2.png',
+    'image/Ascended/Ascended Preview3.png',
   ],
-  'work-in-progress.html': [
-    'image/D20 Matching.png',
-    'image/D20 Matching.png',
-    'image/D20 Matching.png',
+  'oc-crawler.html': [
+    'image/OC Crawler/OC Crawler Preview1.png',
+    'image/OC Crawler/OC Crawler Preview2.png',
+    'image/OC Crawler/OC Crawler Preview3.png',
   ],
-  'd20-matching.html': [
-    'image/D20 Matching.png',
-    'image/D20 Matching.png',
-    'image/D20 Matching.png',
-  ],
-  'other-work.html': [
-    'image/other work.png',
-    'image/other work.png',
-    'image/other work.png',
-  ],
+  'd20-matching.html': ['image/D20 Matching.png', 'image/D20 Matchiing game/DND PIC 2.png', 'image/D20 Matchiing game/DND PIC 2.png'],
 };
 
 function toYouTubeEmbedUrl(url) {
@@ -118,10 +122,12 @@ if (processPage) {
 
   const projectCard = document.querySelector('.project-card');
   const heroImage = document.querySelector('.project-hero-image img');
-  if (projectCard && heroImage) {
+  const projectEmbed = projectEmbeds[currentPage];
+  if (projectCard && heroImage && projectEmbed) {
     const gallery = document.createElement('section');
     gallery.className = 'project-media-gallery';
-    gallery.innerHTML = '<p class="eyebrow">Game gallery / 03 images</p><h2>Inside the project.</h2><div class="game-image-canvas"></div>';
+    gallery.innerHTML =
+      '<p class="eyebrow">Game gallery / 03 images</p><h2>Inside the project.</h2><div class="game-image-canvas"></div>';
 
     const imageCanvas = gallery.querySelector('.game-image-canvas');
     const galleryImages = projectGalleryImages[currentPage] || [heroImage.getAttribute('src')];
@@ -130,33 +136,35 @@ if (processPage) {
       image.src = imagePath;
       image.alt = `${heroImage.alt} — game image ${imageIndex + 1}`;
       image.loading = 'lazy';
-      image.title = 'Double-click to view larger';
-      image.addEventListener('dblclick', () => openGalleryLightbox(image));
       imageCanvas.append(image);
     }
 
-    const projectEmbed = projectEmbeds[currentPage];
-    const itchEmbed = projectEmbed.itchSrc
-      ? `<iframe title="${projectEmbed.name} on itch.io" src="${projectEmbed.itchSrc}" allowfullscreen></iframe>`
-      : `<iframe title="${projectEmbed.name} itch.io placeholder" srcdoc="<p>Add the published itch.io embed URL for ${projectEmbed.name}.</p>"></iframe>`;
+    const gameEmbed = projectEmbed.gameSrc
+      ? `<iframe title="Play ${projectEmbed.name}" src="${projectEmbed.gameSrc}" allowfullscreen></iframe>`
+      : `<iframe title="${projectEmbed.name} game, not available yet" srcdoc="<p>The game link is not available yet.</p>"></iframe>`;
     const youtubeUrl = toYouTubeEmbedUrl(projectEmbed.youtubeSrc);
     const youtubeEmbed = youtubeUrl
       ? `<iframe title="${projectEmbed.name} on YouTube" src="${youtubeUrl}" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>`
-      : `<iframe title="${projectEmbed.name} YouTube placeholder" srcdoc="<p>Add the published YouTube embed URL for ${projectEmbed.name}.</p>"></iframe>`;
+      : `<iframe title="${projectEmbed.name} video, not available yet" srcdoc="<p>The video is not available yet.</p>"></iframe>`;
 
     const embedSlots = projectEmbed.p5EditorUrl
       ? `<div class="embed-slot"><h3>${projectEmbed.name} / YouTube</h3>${youtubeEmbed}<a class="p5-editor-link" href="${projectEmbed.p5EditorUrl}" target="_blank" rel="noopener noreferrer">Open in p5.js editor ↗</a></div>`
-      : `<div class="embed-slot"><h3>${projectEmbed.name}</h3>${itchEmbed}</div><div class="embed-slot"><h3>${projectEmbed.name} / YouTube</h3>${youtubeEmbed}</div>`;
+      : `<div class="embed-slot"><h3>${projectEmbed.name}</h3>${gameEmbed}</div><div class="embed-slot"><h3>${projectEmbed.name} / YouTube</h3>${youtubeEmbed}</div>`;
 
     const embeds = document.createElement('section');
     embeds.className = 'game-embeds';
     embeds.innerHTML = `
       <p class="eyebrow">Play & watch</p>
-      <h2>associate link</h2>
+      <h2>Related links</h2>
       <div class="embed-stack">${embedSlots}</div>`;
 
     projectCard.before(gallery, embeds);
   }
+}
+
+for (const image of document.querySelectorAll('.game-image-canvas img')) {
+  image.title = 'Double-click to view larger';
+  image.addEventListener('dblclick', () => openGalleryLightbox(image));
 }
 
 function openGalleryLightbox(sourceImage) {
@@ -164,12 +172,14 @@ function openGalleryLightbox(sourceImage) {
   lightbox.className = 'gallery-lightbox';
   lightbox.setAttribute('role', 'dialog');
   lightbox.setAttribute('aria-modal', 'true');
-  lightbox.setAttribute('aria-label', 'Expanded game image');
+  lightbox.setAttribute('aria-label', 'Expanded image');
   lightbox.innerHTML = `<button type="button" class="gallery-lightbox-close" aria-label="Close expanded image">×</button><img src="${sourceImage.src}" alt="${sourceImage.alt}" />`;
 
   const closeLightbox = () => lightbox.remove();
   lightbox.querySelector('.gallery-lightbox-close').addEventListener('click', closeLightbox);
-  lightbox.addEventListener('click', (event) => { if (event.target === lightbox) closeLightbox(); });
+  lightbox.addEventListener('click', (event) => {
+    if (event.target === lightbox) closeLightbox();
+  });
   document.addEventListener('keydown', function closeOnEscape(event) {
     if (event.key === 'Escape') {
       closeLightbox();

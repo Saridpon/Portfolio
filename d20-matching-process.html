@@ -1,33 +1,116 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>D20 Matching Process — Saritphon's Portfolio</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
-</head>
-<body>
-<header class="site-header">
-<a class="logo" href="index.html">Saritphon's Portfolio<span>®</span>
-</a>
-<p>Project process</p>
-<a class="view-work" href="d20-matching.html">← Project article</a>
-</header>
-<main class="project-page process-page">
-<p class="eyebrow">D20 Matching / Behind the scenes</p>
-<h1>Roll. Test.<br>
-<em>Match.</em>
-</h1>
-<section class="process-template">
-<div class="process-template__copy"><p class="eyebrow">Development note / edit this text</p><h2>Project development title</h2><p>Write a short introduction to this stage of the project. Explain the problem, goal, or idea that guided the work.</p><p>Add more notes here about decisions, testing, challenges, and what you learned. This entire section is ready to replace in your editor.</p></div>
-</section>
-</main>
-<footer>
-<span>© 2026 Saritphon's Portfolio</span>
-<a href="work.html">All work</a>
-<span>D20 process</span>
-</footer>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>D20 Matching Process — Saritphon's Portfolio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="logo" href="index.html">Saritphon's Portfolio<span>®</span></a>
+      <p>Project process</p>
+      <a class="view-work" href="d20-matching.html">← Project page</a>
+    </header>
+    <main class="project-page process-page">
+      <p class="eyebrow">D20 Matching / Behind the scenes</p>
+      <section class="process-article code-note" lang="th">
+        <p class="eyebrow">Code Breakdown / Card Matching</p>
+        <p>
+          เกมจับคู่ของ Dungeons & Dragons ที่มีระบบการทำงานง่าย ๆ แต่ก็มีปัญหาที่ต้องแก้ไขอยู่บ้าง เช่น ถ้าเปิดไพ่ใบแรกแล้วเปิดใบที่สองผิดคู่ เกมจะคว่ำไพ่กลับทันที ทำให้ผู้เล่นไม่มีเวลาจำไพ่ใบแรก
+        </p>
+        <p>D20 Matching กันปัญหานี้ด้วยตัวแปร <code>locked</code> ตัวเดียว เปิดผิดคู่เมื่อไร กระดานจะหยุดรับการกดชั่วคราว</p>
+        <figure>
+          <img src="image/D20 Matching.png" alt="กระดาน D20 Dungeon Match มีไพ่คว่ำ 16 ใบ" loading="lazy" />
+          <figcaption>กระดาน 4 × 4 มีไพ่ 16 ใบ หรือ 8 คู่</figcaption>
+        </figure>
+        <h3>โค้ดส่วนสำคัญ</h3>
+        <p class="code-source">ย่อจาก DndMatchingGame.cs (Unity / C#)</p>
+        <pre tabindex="0"><code>private void PickCard(CardView card)
+{
+    <i>// ถ้ากำลังรอปิดการ์ด หรือกดใบที่จับคู่แล้ว ก็ไม่ต้องทำอะไร</i>
+    if (locked || card.IsMatched || card.IsRevealed)
+    {
+        return;
+    }
+    card.Reveal();
+
+    if (firstPick == null)
+    {
+        <i>// ใบนี้คือใบแรกที่ผู้เล่นเปิด</i>
+        firstPick = card;
+        return;
+    }
+    secondPick = card;
+    moves++;
+
+    if (firstPick.PairId == secondPick.PairId)
+    {
+        firstPick.MarkMatched();
+        secondPick.MarkMatched();
+        matches++;
+        firstPick = null;
+        secondPick = null;
+    }
+    else
+    {
+        <i>// ถ้าไม่ใช่คู่ ให้ล็อกบอร์ดแป๊บหนึ่ง แล้วค่อยปิดการ์ดกลับ</i>
+        locked = true;
+        StartCoroutine(HideUnmatchedCards());
+    }
+}</code></pre>
+        <h3>Flowchart การทำงาน</h3>
+        <ol class="flow">
+          <li class="end"><div class="node">ผู้เล่นกดไพ่</div></li>
+          <li class="ask" data-down="ไม่ใช่">
+            <div class="node">กระดานล็อกอยู่ หรือไพ่ใบนี้เปิดแล้ว?</div>
+            <span class="exit">ใช่</span>
+            <div class="node side">ไม่ต้องทำอะไร</div>
+          </li>
+          <li><div class="node">เปิดไพ่</div></li>
+          <li class="ask" data-down="ไม่ใช่">
+            <div class="node">เป็นใบแรกหรือเปล่า?</div>
+            <span class="exit">ใช่</span>
+            <div class="node side">จำไว้ใน firstPick แล้วรอใบที่สอง</div>
+          </li>
+          <li class="ask forked"><div class="node">PairId ของสองใบตรงกันไหม?</div></li>
+          <li class="fork">
+            <div class="node"><b>ใช่</b>เปิดค้างไว้ทั้งคู่ และนับเพิ่ม 1 คู่</div>
+            <div class="node"><b>ไม่ใช่</b>ล็อกกระดาน 0.75 วินาที คว่ำไพ่ แล้วปลดล็อก</div>
+          </li>
+          <li class="end"><div class="node">พร้อมรับการกดครั้งต่อไป</div></li>
+        </ol>
+        <h3>อธิบายทีละขั้น</h3>
+        <ol class="code-points">
+          <li>บรรทัดแรกเป็นด่านตรวจ ถ้ากระดานล็อกอยู่หรือไพ่เปิดแล้ว ฟังก์ชันจะจบทันที</li>
+          <li>ถ้า <code>firstPick</code> ยังว่าง แปลว่าเพิ่งเปิดใบแรก เกมแค่จำไว้แล้วรอ</li>
+          <li>
+            พอเปิดใบที่สอง เกมเทียบ <code>PairId</code> ซึ่งเป็นเลขประจำคู่ที่แจกไว้ตั้งแต่ตอนสร้างกอง จึงไม่ต้องเทียบรูปหรือชื่อ
+          </li>
+          <li>
+            ถ้าไม่ตรงกัน <code>HideUnmatchedCards()</code> จะรอ 0.75 วินาทีให้ผู้เล่นได้จำไพ่ แล้วคว่ำกลับและตั้ง
+            <code>locked</code> เป็น <code>false</code>
+          </li>
+        </ol>
+      </section>
+      <a
+        class="next-page-link"
+        href="https://github.com/Saridpon/D20-Matching-game"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        View GitHub repository <span>↗</span>
+      </a>
+    </main>
+    <footer>
+      <span>© 2026 Saritphon's Portfolio</span>
+      <a href="work.html">All work</a>
+      <span>D20 process</span>
+    </footer>
+  </body>
 </html>

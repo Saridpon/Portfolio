@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>OC Crawler Process — Saritphon's Portfolio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="logo" href="index.html">Saritphon's Portfolio<span>®</span></a>
+      <p>Project process</p>
+      <a class="view-work" href="oc-crawler.html">← Project page</a>
+    </header>
+    <main class="project-page process-page">
+      <p class="eyebrow">OC Crawler / Behind the scenes</p>
+      <h1>
+        OC<br />
+        <em>Crawler</em>
+      </h1>
+      <section class="process-article code-note" lang="th">
+        <p class="eyebrow">Code Breakdown / Game State</p>
+        
+        <p>หนึ่งในระบบที่สำคัญที่สุดของเกม Turn base ก็คือ Game State เพื่อการจัดเทิร์นและ Combat ต่าง ๆ</p>
+        <p>
+          <code>CombatManager</code> จึงเก็บสถานะของการต่อสู้ไว้ที่เดียว ด้วยตัวแปร <code>bool</code> ไม่กี่ตัว แล้วรวมเป็นคำถามเดียวคือ
+          <code>AwaitingOrder</code> ตอนนี้รอคำสั่งอยู่ไหม
+        </p>
+        <figure>
+          <img
+            src="image/OC%20Crawler/OC%20Crawler%20Preview2.png"
+            alt="ฉากต่อสู้ของ OC Crawler ขึ้นคำว่า Your Turn และแสดงลำดับเทิร์นที่มุมขวาบน"
+            loading="lazy"
+          />
+          <figcaption>สถานะรอคำสั่ง: ขึ้น YOUR TURN และมุมขวาบนคือ turnOrder ลำดับเทิร์นที่กำลังจะมาถึง</figcaption>
+        </figure>
+        <h3>สถานะหลัก 3 แบบ</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>สถานะ</th>
+              <th>ในโค้ด</th>
+              <th>เกิดอะไรขึ้น</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>รอคำสั่ง</td>
+              <td><code>AwaitingOrder</code></td>
+              <td>เลือกสกิล ย้ายตำแหน่ง หรือข้ามเทิร์นได้</td>
+            </tr>
+            <tr>
+              <td>กำลังเล่นผล</td>
+              <td><code>resolving</code></td>
+              <td>ล็อกคำสั่งไว้ ระหว่างเล่นท่า ลดเลือด และจัดแถวใหม่</td>
+            </tr>
+            <tr>
+              <td>จบการต่อสู้</td>
+              <td><code>battleEnded</code></td>
+              <td>ฝ่ายใดฝ่ายหนึ่งหมดแล้ว ไม่เปิดเทิร์นใหม่</td>
+            </tr>
+          </tbody>
+        </table>
+        <h3>โค้ดส่วนสำคัญ</h3>
+        <p class="code-source">ย่อจาก CombatManager.cs (Unity / C#)</p>
+        <pre tabindex="0"><code>private bool battleEnded, choosingSwap, resolving;
+
+public bool AwaitingOrder =&gt;
+    !resolving &amp;&amp; !battleEnded &amp;&amp; currentUnit &amp;&amp; PlayerSide(currentUnit);
+
+private void BeginTurn()
+{
+    if (battleEnded || CheckBattleEnd()) return;
+    <i>// ... เติมรอบใหม่ถ้าคิวเหลือน้อย</i>
+    currentUnit = turnOrder[0].unit;
+    if (currentUnit.Actor.Stunned)
+    {
+        resolving = true;
+        StartCoroutine(SkipStunnedTurn());
+        return;
+    }
+    StartAction();   <i>// ผู้เล่นเลือกคำสั่ง หรือให้ AI เล่น</i>
+}
+
+private void EndTurn()
+{
+    resolving = true;   <i>// ล็อกคำสั่ง</i>
+    currentUnit.Actor.EndStatusTurn();
+    StartCoroutine(ResolveHit());   <i>// เล่นท่า แล้วต่อด้วย SettleFormation</i>
+}
+
+private IEnumerator SettleFormation()
+{
+    <i>// ... เลื่อนตัวละครเข้าตำแหน่งใหม่</i>
+    resolving = false;
+    if (CheckBattleEnd()) yield break;
+    turnOrder.RemoveAt(0);
+    BeginTurn();   <i>// วนไปเทิร์นถัดไป</i>
+}</code></pre>
+        <h3>Flowchart การทำงาน</h3>
+        <ol class="flow">
+          <li class="end"><div class="node">BeginTurn: หยิบตัวแรกใน turnOrder</div></li>
+          <li class="ask" data-down="ไม่ติด">
+            <div class="node">ติดสถานะ Stun อยู่ไหม?</div>
+            <span class="exit">ติด</span>
+            <div class="node side">รอสักครู่ แล้วข้ามไป EndTurn</div>
+          </li>
+          <li class="ask forked"><div class="node">ใครเป็นคนคุมตัวนี้?</div></li>
+          <li class="fork">
+            <div class="node"><b>ผู้เล่น</b>รอคำสั่ง จนกว่าจะเลือกเสร็จ</div>
+            <div class="node"><b>AI</b>เลือกท่าและเป้าหมายเอง</div>
+          </li>
+          <li><div class="node">EndTurn: resolving = true ล็อกคำสั่ง</div></li>
+          <li><div class="node">เล่นท่า ลบตัวที่ตาย แล้วจัดแถวใหม่</div></li>
+          <li><div class="node">SettleFormation: resolving = false</div></li>
+          <li class="ask" data-down="ใช่">
+            <div class="node">ยังเหลือทั้งสองฝ่ายไหม?</div>
+            <span class="exit">ไม่</span>
+            <div class="node side">battleEnded = true จบการต่อสู้</div>
+          </li>
+          <li class="loop"><div class="node">ลบเทิร์นที่จบออกจากคิว แล้วกลับไป BeginTurn</div></li>
+        </ol>
+        <h3>อธิบายทีละขั้น</h3>
+        <ol class="code-points">
+          <li><code>turnOrder</code> คือคิวเทิร์น ตัวแรกในคิวคือตัวที่ได้เล่น ถ้าคิวเหลือน้อย เกมจะเติมรอบใหม่ต่อท้ายให้</li>
+          <li><code>BeginTurn()</code> เปิดเทิร์น ถ้าตัวละครติด Stun จะข้ามไปจบเทิร์นเลยโดยไม่รอคำสั่ง</li>
+          <li>
+            <code>EndTurn()</code> ตั้ง <code>resolving = true</code> ก่อนเล่นท่า <code>AwaitingOrder</code> จึงเป็น
+            <code>false</code> และไม่รับคำสั่งใหม่
+          </li>
+          <li><code>SettleFormation()</code> ปลดล็อกหลังตัวละครเดินเข้าที่ครบแล้วเท่านั้น เทิร์นถัดไปจึงเริ่มจากตำแหน่งที่ถูกต้อง</li>
+          <li>
+            <code>CheckBattleEnd()</code> เช็กว่าทั้งสองฝ่ายยังมีคนรอดไหม ถ้าไม่ ก็ตั้ง
+            <code>battleEnded = true</code> วงจรจะหยุดตรงนี้
+          </li>
+        </ol>
+        <p class="eyebrow">Code Breakdown / Combo System</p>
+        <p>
+          มาพูดถึงตัวละครที่เป็นตัว Favourite ของผมอย่าง Sawia ดีกว่า Sawia เป็นตัวละครที่มีสกิลระยะประชิดและระยะไกลทั้งคู่ แต่ละสกิลจะเติมตัวอักษร M หรือ R ต่อท้าย <code>combo</code> ของตัวละคร
+        </p>
+        <p>
+          เบื้องหลังเรียบง่ายมาก คือเก็บคอมโบเป็นข้อความสั้น ๆ สกิลระยะประชิดเติมตัว <code>M</code> (Melee) สกิลระยะไกลเติมตัว
+          <code>R</code> (Ranged) ครบ 3 ตัวเมื่อไรก็อ่านเป็นรหัส
+        </p>
+        <figure>
+          <img
+            class="cutout"
+            src="image/code/oc-crawler-sawia.png"
+            alt="Sawia อัศวินสวมหมวกเหล็กแบกดาบใหญ่"
+            loading="lazy"
+          />
+          <figcaption>Sawia ตัวละครจาก OC Crawler ภาพโดย LonelyJimmy2</figcaption>
+        </figure>
+        <h3>โค้ดส่วนสำคัญ</h3>
+        <p class="code-source">ย่อจาก GrandmasterTactics.cs (Unity / C#)</p>
+        <pre tabindex="0"><code>public static bool Record(CombatActor user, CombatStyle style)
+{
+    if (!user.data.grandmasterTactics || style == CombatStyle.None
+        || user.combo.Length &gt;= 3) return false;
+    user.combo += style == CombatStyle.Melee ? "M" : "R";
+    return user.combo.Length == 3;
+}
+
+public static void Resolve(CombatActor user, CombatActor target, List&lt;CombatActor&gt; enemies)
+{
+    if (user.combo.Length != 3) return;
+    string code = user.combo;
+    user.combo = "";
+    switch (code)
+    {
+        case "MMM": target.TakeDamage(Mathf.RoundToInt(22 * user.skillMultiplier), user); break;
+        case "RRM": user.Heal(Mathf.CeilToInt(.2f * user.MaxHP)); break;
+        case "RMM": CombatRanks.Shift(enemies,target,2); break;
+        <i>// ... อีก 5 แบบ</i>
+    }
+}</code></pre>
+        <h3>Flowchart การทำงาน</h3>
+        <ol class="flow">
+          <li class="end"><div class="node">Sawia ใช้สกิลโดนเป้าหมาย</div></li>
+          <li class="ask forked"><div class="node">เป็นสกิลแบบไหน?</div></li>
+          <li class="fork">
+            <div class="node"><b>ระยะประชิด</b>เติม M ต่อท้าย combo</div>
+            <div class="node"><b>ระยะไกล</b>เติม R ต่อท้าย combo</div>
+          </li>
+          <li class="ask" data-down="ครบ">
+            <div class="node">combo ครบ 3 ตัวหรือยัง?</div>
+            <span class="exit">ยัง</span>
+            <div class="node side">เก็บไว้ แล้วรอสกิลครั้งต่อไป</div>
+          </li>
+          <li><div class="node">อ่านรหัส เช่น RRM แล้วล้าง combo ให้ว่าง</div></li>
+          <li><div class="node">switch เลือกท่าพิเศษที่ตรงกับรหัส</div></li>
+          <li class="end"><div class="node">แสดงผลของท่า แล้วเริ่มสะสมใหม่</div></li>
+        </ol>
+        <h3>อธิบายทีละขั้น</h3>
+        <ol class="code-points">
+          <li><code>Record()</code> เติมตัวอักษรทีละตัว และตอบกลับว่าครบ 3 ตัวหรือยัง</li>
+          <li><code>Resolve()</code> คัดลอกรหัสไว้ก่อน แล้วล้าง <code>combo</code> เพื่อเริ่มสะสมรอบใหม่ได้เลย</li>
+          <li>
+            <code>switch</code> จับคู่รหัสกับท่าพิเศษ ลำดับมีผลด้วย <code>RRM</code> กับ <code>MRR</code> จึงได้คนละท่า
+          </li>
+          <li>มี 2 ตัวเลือก 3 ตำแหน่ง จึงได้ 2 × 2 × 2 = 8 แบบพอดี ทุกคอมโบจึงมีท่าของตัวเอง</li>
+        </ol>
+        <h3>คอมโบทั้ง 8 แบบ</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>รหัส</th>
+              <th>ชื่อท่า</th>
+              <th>ผล</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>MMM</code></td>
+              <td>Crushing Finish</td>
+              <td>ทำดาเมจเพิ่ม 22</td>
+            </tr>
+            <tr>
+              <td><code>RRM</code></td>
+              <td>Second Wind</td>
+              <td>ฟื้น HP 20%</td>
+            </tr>
+            <tr>
+              <td><code>RMM</code></td>
+              <td>Driving Blow</td>
+              <td>ผลักเป้าหมาย 2 ตำแหน่ง</td>
+            </tr>
+            <tr>
+              <td><code>MMR</code></td>
+              <td>Covering Fire</td>
+              <td>ได้สถานะหลบ 1 เทิร์น</td>
+            </tr>
+            <tr>
+              <td><code>RRR</code></td>
+              <td>Dead Aim</td>
+              <td>เพิ่มโอกาสคริติคอล 25 นาน 3 เทิร์น</td>
+            </tr>
+            <tr>
+              <td><code>RMR</code></td>
+              <td>Smoke Shot</td>
+              <td>ลดความแม่นยำของเป้าหมาย 30 นาน 3 เทิร์น</td>
+            </tr>
+            <tr>
+              <td><code>MRR</code></td>
+              <td>Volley</td>
+              <td>ยิงศัตรูทุกตัว ดาเมจ 10</td>
+            </tr>
+            <tr>
+              <td><code>MRM</code></td>
+              <td>Concussion</td>
+              <td>ทำให้เป้าหมายมึน 1 เทิร์น</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+      <a
+        class="next-page-link"
+        href="https://github.com/Saridpon/OC-Crawler-Code"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        View GitHub repository <span>↗</span>
+      </a>
+    </main>
+    <footer>
+      <span>© 2026 Saritphon's Portfolio</span>
+      <a href="work.html">All work</a>
+      <span>OC Crawler process</span>
+    </footer>
+  </body>
+</html>

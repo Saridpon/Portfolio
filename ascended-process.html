@@ -1,33 +1,356 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Ascended Process — Saritphon's Portfolio</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
-</head>
-<body>
-<header class="site-header">
-<a class="logo" href="index.html">Saritphon's Portfolio<span>®</span>
-</a>
-<p>Project process</p>
-<a class="view-work" href="ascended.html">← Project article</a>
-</header>
-<main class="project-page process-page">
-<p class="eyebrow">Ascended / Behind the scenes</p>
-<h1>Making<br>
-<em>progress.</em>
-</h1>
-<section class="process-template">
-<div class="process-template__copy"><p class="eyebrow">Development note / edit this text</p><h2>Project development title</h2><p>Write a short introduction to this stage of the project. Explain the problem, goal, or idea that guided the work.</p><p>Add more notes here about decisions, testing, challenges, and what you learned. This entire section is ready to replace in your editor.</p></div>
-</section>
-</main>
-<footer>
-<span>© 2026 Saritphon's Portfolio</span>
-<a href="work.html">All work</a>
-<span>Ascended process</span>
-</footer>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>Ascended Process — Saritphon's Portfolio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="logo" href="index.html">Saritphon's Portfolio<span>®</span></a>
+      <p>Project process</p>
+      <a class="view-work" href="ascended.html">← Project page</a>
+    </header>
+    <main class="project-page process-page">
+      <p class="eyebrow">Ascended / Behind the scenes</p>
+      <section class="process-article code-note" lang="th">
+        <p class="eyebrow">Code Breakdown / Coyote Time</p>
+        <p>Ascended เกมที่มีระบบที่ Platformer ควรจะมี</p>
+        <p>
+          เกมนี้เป็นเกมที่ผมทำเป็นเกมแรก ๆ หลังจากเรียนเขียนโค้ดมา 3 4 ปี โดยเกมที่เหมาะสมจะเป็นเกมสำหรับผู้เริ่มต้นคือก็คือ
+          Platformer กระโดดเก็บของแต่ผมก็ลองเพิ่ม Twist ให้มันนิดหน่อย
+        </p>
+        <p>มีคลิป Youtube ที่ได้พูดถึงระบบที่เกม Platformer ดี ๆ ควรจะมีเช่น</p>
+        <ol>
+          <li><strong>Coyote Time</strong></li>
+          <li><strong>Jump Buffer</strong></li>
+          <li><strong>Jump Cut</strong></li>
+        </ol>
+        <p>แล้วก็เพิ่ม Twist โดยการเพิ่มระบบ Wall jump และ Dash เพื่อความหลากหลายทาง Movement</p>
+
+        <p>
+          เริ่มกันที่ระบบ QOL ที่หลาย ๆ เกมมีก่อนเลยก่อนเลยก็คื Coyote Time ซึ่งชื่อก็มาจาก Looney tunes
+          เวลาหมาป่ามันลอยกลางอากาศ แล้วก็ Jump Buffer ที่ทำให้การใส่ Input กระโดดเราไม่จำเป็นต้องแม่นยำขนาดนั้น Ascended
+          ใช้ตัวจับเวลาสองตัว ตัวละ 0.2 วินาที เพื่อเป็นตัวช่วยในการเพิ่มเวลากระโดด
+        </p>
+        <p>
+          <strong>Coyote Time</strong> คือเพิ่งหลุดจากพื้นก็ยังกระโดดได้ ส่วน
+          <strong>Jump Buffer</strong> คือกดก่อนเท้าแตะพื้นนิดหน่อย เกมก็จะจำไว้แล้วกระโดดให้ตอนถึงพื้น
+        </p>
+        <figure>
+          <img
+            src="image/Ascended/Ascended Preview1.png"
+            alt="ตัวละครใน Ascended ยืนอยู่บนเสาแคบ ๆ กลางฉากป่า"
+            loading="lazy"
+          />
+          <figcaption></figcaption>
+        </figure>
+        <h3>โค้ดส่วนสำคัญ</h3>
+        <p class="code-source">ย่อจาก Movement_Force.cs (Unity / C#)</p>
+        <pre tabindex="0"><code>private float coyoteTime = 0.2f;
+private float jumpBuffer = 0.2f;
+
+<i>//คำสั่งนับเวลาบนพื้น</i>
+void GroundedTime(){
+    if(!isGrounded){
+        lastGroundedTime -= Time.deltaTime;
+    }
+    else{
+        lastGroundedTime = coyoteTime;
+    }
+}
+
+<i>//คำสั่งสำหรับ coyote time และ jump buffer</i>
+if(Input.GetButtonDown("Jump")){
+    lastJumpTime = jumpBuffer;
+}else{
+    lastJumpTime -= Time.deltaTime;
+}
+
+<i>//คำสั่งใช้กระโดด</i>
+if(lastJumpTime &gt; 0f &amp;&amp; lastGroundedTime &gt; 0f
+    &amp;&amp; !isJumping &amp;&amp; !isWallJumping){
+    requestJump = true;
+}</code></pre>
+        <h3>Flowchart การทำงาน</h3>
+        <ol class="flow">
+          <li class="end"><div class="node">เกมอัปเดตรอบใหม่</div></li>
+          <li class="ask forked"><div class="node">ตัวละครอยู่บนพื้นไหม?</div></li>
+          <li class="fork">
+            <div class="node"><b>ใช่</b>เติม last<wbr />Grounded<wbr />Time เป็น 0.2</div>
+            <div class="node"><b>ไม่ใช่</b>ปล่อยให้ last<wbr />Grounded<wbr />Time ลดลงเรื่อย ๆ</div>
+          </li>
+          <li class="ask forked"><div class="node">เพิ่งกดปุ่มกระโดดไหม?</div></li>
+          <li class="fork">
+            <div class="node"><b>ใช่</b>เติม lastJumpTime เป็น 0.2</div>
+            <div class="node"><b>ไม่ใช่</b>ปล่อยให้ lastJumpTime ลดลงเรื่อย ๆ</div>
+          </li>
+          <li class="ask" data-down="ใช่">
+            <div class="node">ตัวจับเวลาทั้งสองยังมากกว่า 0 และยังไม่ได้กระโดดอยู่?</div>
+            <span class="exit">ไม่ใช่</span>
+            <div class="node side">ยังไม่กระโดด รอเช็กรอบถัดไป</div>
+          </li>
+          <li class="end"><div class="node">สั่งกระโดด (requestJump = true)</div></li>
+        </ol>
+        <h3>อธิบายทีละขั้น</h3>
+        <ol class="code-points">
+          <li><code>lastGroundedTime</code> บอกว่าเพิ่งอยู่บนพื้นเมื่อกี้หรือเปล่า ยืนอยู่ก็เติมเต็มตลอด พอลอยแล้วค่อยนับถอยหลัง</li>
+          <li><code>lastJumpTime</code> บอกว่าเพิ่งกดกระโดดเมื่อกี้หรือเปล่า กดแล้วก็เติมให้เต็ม แล้วนับถอยหลังเหมือนกัน</li>
+          <li>ถ้าทั้งสองตัวยังเหลือเวลา แปลว่าผู้เล่นตั้งใจจะกระโดดจริง เกมจึงยอมให้กระโดด โดยไม่ต้องกดตรงเฟรมเป๊ะ ๆ</li>
+          <li><code>!isJumping</code> กันไม่ให้ใช้ช่วงเวลานี้กระโดดซ้ำกลางอากาศ</li>
+        </ol>
+        <p>ต่อมาก็ Jump Cut ที่ทำให้การกระโดดมีความลื่นไหลมากขึ้น</p>
+        <p>
+          Jump Cut ทำให้การกระโดดมี Dynamic มากชึ้นโดยจะทำให้เราสามารถ Short hop และ High jump ได้
+          เพื่อเพิ่มความหลากหลายทาง Movement
+        </p>
+
+        <p><strong>Jump Breakdown</strong></p>
+        <p>
+          การกระโดด 1 ครั้งแบ่งเป็น 3 ช่วง คือดีดตัวขึ้น เบรกถ้าปล่อยปุ่มเร็ว แล้วปรับแรงโน้มถ่วงตอนอยู่กลางอากาศ แต่ละช่วงเป็นฟังก์ชันสั้น
+          ๆ ของตัวเอง
+        </p>
+        <p class="code-source">ย่อจาก Movement_Force.cs (Unity / C#)</p>
+        <pre tabindex="0"><code><i>//คำสั่งกระโดด</i>
+void jump(){
+    <i>//กระโดดธรรมดา</i>
+    if(requestJump &amp;&amp; !shortJumpBuffer &amp;&amp; !isJumping &amp;&amp; !isClimbing){
+        rb.velocity = new Vector2(rb.velocity.x, 0f);
+        rb.AddForce(Vector2.up * jumpForce, ForceMode2D.Impulse);
+        isJumping = true;
+        requestJump = false;
+    }
+    <i>// ... ส่วนของ Wall jump</i>
+}
+
+<i>//คำสั่ง jumpcut</i>
+public void jumpCut(){
+    if(!jumpCutYet &amp;&amp; rb.velocity.y &gt; 0 &amp;&amp; isJumping &amp;&amp; requestJumpCut){
+        rb.AddForce(Vector2.down * rb.velocity.y * (1 - jumpCutMultiplier), ForceMode2D.Impulse);
+        jumpCutYet = true;
+        requestJumpCut = false;
+    }
+}
+
+<i>//คำสั่งดึงแรงโน้มถ่วง</i>
+void fallGlavity(){
+    if(Mathf.Abs(rb.velocity.y) &lt; peakJumpThreshold &amp;&amp; isJumping &amp;&amp; !isClimbing &amp;&amp; !isDashing){
+        rb.gravityScale = gravityScale * peakJumpBonusTimeMultiplier;
+    }
+    else if(rb.velocity.y &lt; 0 &amp;&amp; !isClimbing &amp;&amp; !isDashing){
+        rb.gravityScale = gravityScale * fallGlavityMultiplier;
+        rb.velocity = new Vector2(rb.velocity.x, Mathf.Max(rb.velocity.y, -maxFallSpeed));
+    }
+    else if(rb.velocity.y &gt;= 0 &amp;&amp; !isClimbing &amp;&amp; !isDashing){
+        rb.gravityScale = gravityScale;
+    }
+}</code></pre>
+        <h3>Flowchart การทำงาน</h3>
+        <ol class="flow">
+          <li class="end"><div class="node">ได้รับคำสั่งกระโดด (requestJump)</div></li>
+          <li><div class="node">ตั้งความเร็วแนวตั้งเป็น 0 แล้วดีดขึ้นด้วย jumpForce</div></li>
+          <li class="ask forked"><div class="node">ปล่อยปุ่มตอนยังลอยขึ้นอยู่ไหม?</div></li>
+          <li class="fork">
+            <div class="node"><b>ใช่</b>Jump Cut เหลือความเร็วขึ้น 40% ได้ Short hop</div>
+            <div class="node"><b>ไม่ใช่</b>ลอยขึ้นเต็มแรง ได้ High jump</div>
+          </li>
+          <li><div class="node">ใกล้จุดสูงสุด ลดแรงโน้มถ่วงเหลือครึ่งเดียว</div></li>
+          <li><div class="node">ตอนตก เพิ่มแรงโน้มถ่วงเป็น 2 เท่า</div></li>
+          <li class="end"><div class="node">แตะพื้น แล้วกระโดดใหม่ได้</div></li>
+        </ol>
+        <h3>อธิบายทีละขั้น</h3>
+        <ol class="code-points">
+          <li>
+            <code>jump()</code> ตั้งความเร็วแนวตั้งเป็น 0 ก่อน ทุกครั้งจึงกระโดดได้แรงเท่ากัน แม้จะใช้ Coyote Time
+            กระโดดตอนกำลังตก
+          </li>
+          <li>
+            <code>jumpCut()</code> ใส่แรงกดลงตอนปล่อยปุ่ม <code>jumpCutMultiplier</code> เป็น 0.4 ความเร็วขึ้นจึงเหลือ
+            40% ทันที
+          </li>
+          <li><code>jumpCutYet</code> ทำให้ตัดได้แค่ครั้งเดียวต่อการกระโดด 1 ครั้ง</li>
+          <li>
+            <code>fallGlavity()</code> ทำให้ลอยค้างที่จุดสูงสุดนิดหนึ่ง มีเวลาเล็งที่ลง แล้วตกเร็วขึ้น การกระโดดจึงไม่รู้สึกลอย ๆ
+          </li>
+          <li><code>maxFallSpeed</code> จำกัดความเร็วตอนตก ตกจากที่สูงแค่ไหนก็ยังควบคุมได้</li>
+        </ol>
+
+        <p><strong>Movement Breakdown</strong></p>
+        <p>
+          การเดินใช้แรงผลัก <code>Rigidbody2D</code> แทนการตั้งความเร็วตรง ๆ
+          โดยเกมจะดูว่ายังขาดความเร็วอีกเท่าไรถึงจะเท่ากับที่ต้องการ แล้วผลักตามนั้น ตัวละครจึงออกตัวไวแต่ไม่พุ่งเลยความเร็วสูงสุด
+        </p>
+        <figure>
+          <svg
+            viewBox="0 0 620 440"
+            role="img"
+            aria-label="ความเร็ว 0 ได้แรงผลัก 97 ความเร็ว 5 ได้แรงผลัก 44 ความเร็ว 8 ได้แรงผลัก 12"
+          >
+            <rect width="620" height="440" />
+            <image href="image/code/ascended-run.png" x="190" y="20" width="62" height="118" />
+            <text
+              x="22"
+              y="88"
+              style="
+                font:
+                  26px 'Mitr Thai',
+                  Arial,
+                  sans-serif;
+                fill: #080808;
+                text-anchor: start;
+              "
+            >
+              ความเร็ว 0
+            </text>
+            <path fill="none" stroke="#e51924" stroke-width="10" d="M270 80L486 80" />
+            <path fill="#e51924" d="M503.70000000000005 80L476 98L476 62Z" />
+            <text
+              x="518.7"
+              y="89"
+              style="
+                font:
+                  26px 'Mitr Thai',
+                  Arial,
+                  sans-serif;
+                fill: #e51924;
+                text-anchor: start;
+              "
+            >
+              แรง 97
+            </text>
+            <image href="image/code/ascended-run.png" x="190" y="160" width="62" height="118" />
+            <text
+              x="22"
+              y="228"
+              style="
+                font:
+                  26px 'Mitr Thai',
+                  Arial,
+                  sans-serif;
+                fill: #080808;
+                text-anchor: start;
+              "
+            >
+              ความเร็ว 5
+            </text>
+            <path fill="none" stroke="#e51924" stroke-width="10" d="M270 220L374 220" />
+            <path fill="#e51924" d="M392.4 220L364 238L364 202Z" />
+            <text
+              x="407.4"
+              y="229"
+              style="
+                font:
+                  26px 'Mitr Thai',
+                  Arial,
+                  sans-serif;
+                fill: #e51924;
+                text-anchor: start;
+              "
+            >
+              แรง 44
+            </text>
+            <image href="image/code/ascended-run.png" x="190" y="300" width="62" height="118" />
+            <text
+              x="22"
+              y="368"
+              style="
+                font:
+                  26px 'Mitr Thai',
+                  Arial,
+                  sans-serif;
+                fill: #080808;
+                text-anchor: start;
+              "
+            >
+              ความเร็ว 8
+            </text>
+            <path fill="none" stroke="#e51924" stroke-width="10" d="M270 360L307 360" />
+            <path fill="#e51924" d="M325.2 360L297 378L297 342Z" />
+            <text
+              x="340.2"
+              y="369"
+              style="
+                font:
+                  26px 'Mitr Thai',
+                  Arial,
+                  sans-serif;
+                fill: #e51924;
+                text-anchor: start;
+              "
+            >
+              แรง 12
+            </text>
+          </svg>
+          <figcaption>ความเร็วสูงสุดคือ 9 ยิ่งเข้าใกล้ความเร็วสูงสุด แรงผลักก็ยิ่งน้อยลง</figcaption>
+        </figure>
+        <h3>โค้ดส่วนสำคัญ</h3>
+        <p class="code-source">ย่อจาก Movement_Force.cs (Unity / C#)</p>
+        <pre tabindex="0"><code><i>//คำสั่งสำหรับใช้ Force เดิน</i>
+void move(){
+    float targetSpeed = horizontalMovement * moveSpeed;
+    <i>// Input ทิศทางของการเคลื่อนที่และตั่งค่า speed สูงสุด</i>
+    float speedDiff = targetSpeed - rb.velocity.x;
+    <i>//หาความแตกต้างระหว่าง speed สูงสุด และ สปีดล่าสุด</i>
+    float accelerationRate = (Mathf.Abs(targetSpeed) &gt; 0.01f) ? acceleration : deceleration;
+    <i>//คำนวณว่าต้องใช้ค่าความเร่งหรือความเฉื่อยในการกำหนด movement</i>
+    float movement = Mathf.Pow(Mathf.Abs(speedDiff) * accelerationRate, velPower) * Mathf.Sign(speedDiff);
+    <i>//กำหนดว่า movement จะไปในทิศทางไหนและคำนวณการเร่งและชะลอของ movement</i>
+    rb.AddForce(movement * Vector2.right);
+    <i>//ทำให้เกิด movement ในทิศทางดังกล่าว</i>
+}</code></pre>
+        <h3>Flowchart การทำงาน</h3>
+        <ol class="flow">
+          <li class="end"><div class="node">อ่านปุ่มเดินซ้ายหรือขวา</div></li>
+          <li class="ask" data-down="ไม่ใช่">
+            <div class="node">กำลัง Dash อยู่ไหม?</div>
+            <span class="exit">ใช่</span>
+            <div class="node side">ข้าม move() ให้ Dash คุมความเร็ว</div>
+          </li>
+          <li><div class="node">ความเร็วเป้าหมาย = ทิศที่กด × moveSpeed</div></li>
+          <li><div class="node">ส่วนต่าง = ความเร็วเป้าหมาย − ความเร็วตอนนี้</div></li>
+          <li class="ask forked"><div class="node">ยังกดเดินอยู่ไหม?</div></li>
+          <li class="fork">
+            <div class="node"><b>ใช่</b>ใช้ acceleration (13) เพื่อเร่ง</div>
+            <div class="node"><b>ไม่ใช่</b>ใช้ deceleration (16) เพื่อเบรก</div>
+          </li>
+          <li class="end"><div class="node">คำนวณแรง แล้วผลักด้วย AddForce</div></li>
+        </ol>
+        <h3>อธิบายทีละขั้น</h3>
+        <ol class="code-points">
+          <li><code>targetSpeed</code> คือความเร็วที่อยากได้ กดขวาได้ 9 กดซ้ายได้ -9 ไม่กดเลยได้ 0</li>
+          <li>
+            <code>speedDiff</code> คือความเร็วที่ยังขาดอยู่ ตอนยืนนิ่งขาดเยอะ แรงจึงมาก พอใกล้เต็มความเร็ว แรงก็เบาลงเอง
+          </li>
+          <li>
+            พอปล่อยปุ่ม ส่วนต่างจะชี้สวนทางกับที่กำลังวิ่ง แรงผลักเลยกลายเป็นแรงเบรก และ <code>deceleration</code> มากกว่า
+            <code>acceleration</code> ตัวละครจึงหยุดไวกว่าออกตัว
+          </li>
+          <li><code>velPower</code> เป็น 0.96 ช่วยลดแรงตอนส่วนต่างเยอะลงเล็กน้อย การเร่งจึงนุ่มขึ้น</li>
+          <li>
+            <code>Mathf.Sign</code> ใส่ทิศซ้ายหรือขวากลับเข้าไป เพราะ
+            <code>Mathf.Abs</code> ตัดเครื่องหมายลบออกก่อนยกกำลัง
+          </li>
+        </ol>
+      </section>
+      <a
+        class="next-page-link"
+        href="https://github.com/Saridpon/Ascended"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        View GitHub repository <span>↗</span>
+      </a>
+    </main>
+    <footer>
+      <span>© 2026 Saritphon's Portfolio</span>
+      <a href="work.html">All work</a>
+      <span>Ascended process</span>
+    </footer>
+  </body>
 </html>

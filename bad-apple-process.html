@@ -1,33 +1,123 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Bad Apple Process — Saritphon's Portfolio</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
-</head>
-<body>
-<header class="site-header">
-<a class="logo" href="index.html">Saritphon's Portfolio<span>®</span>
-</a>
-<p>Project process</p>
-<a class="view-work" href="bad-apple.html">← Project article</a>
-</header>
-<main class="project-page process-page">
-<p class="eyebrow">Bad Apple in p5.js / Behind the scenes</p>
-<h1>Frames<br>
-<em>to code.</em>
-</h1>
-<section class="process-template">
-<div class="process-template__copy"><p class="eyebrow">Development note / edit this text</p><h2>Project development title</h2><p>Write a short introduction to this stage of the project. Explain the problem, goal, or idea that guided the work.</p><p>Add more notes here about decisions, testing, challenges, and what you learned. This entire section is ready to replace in your editor.</p></div>
-</section>
-</main>
-<footer>
-<span>© 2026 Saritphon's Portfolio</span>
-<a href="work.html">All work</a>
-<span>Bad Apple process</span>
-</footer>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>Bad Apple Process — Saritphon's Portfolio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="logo" href="index.html">Saritphon's Portfolio<span>®</span></a>
+      <p>Project process</p>
+      <a class="view-work" href="bad-apple.html">← Project page</a>
+    </header>
+    <main class="project-page process-page">
+      <p class="eyebrow">Bad Apple in p5.js / Behind the scenes</p>
+      <section class="process-article code-note" lang="th">
+        <p class="eyebrow">Code Breakdown / ASCII Art</p>
+        <p>
+          การให้สิ่งต่าง ๆ เล่นเป็นวิดีโอสุด Classic ของ Fandom Touhou อย่างการ BadApple เป็นเหมือน Achivement ในฐานะ
+          Programmer พอกับ Can it run doom เลย
+        </p>
+        <p>
+          หลักการคือย่อวิดีโอให้เหลือ 256 × 144 พิกเซล แล้วดูทีละพิกเซลว่าสว่างแค่ไหน จุดที่สว่างใช้ตัวอักษรที่ดูแน่นแบบ
+          <code>@</code> จุดที่มืดใช้ตัวที่ดูโปร่งอย่าง <code>.</code> หรือเว้นว่าง
+        </p>
+        <figure>
+          <img
+            src="image/code/bad-apple-ascii.png"
+            alt="วิดีโอต้นฉบับขนาดเล็กด้านบน และภาพเดียวกันที่สร้างจากตัวอักษรด้านล่าง"
+            loading="lazy"
+          />
+          <figcaption>ภาพเล็กด้านบนคือวิดีโอต้นฉบับ ภาพใหญ่ด้านล่างคือตัวอักษรที่โค้ดสร้างขึ้น</figcaption>
+        </figure>
+        <h3>โค้ดส่วนสำคัญ</h3>
+        <p class="code-source">ย่อจาก sketch.js (p5.js / JavaScript)</p>
+        <pre tabindex="0"><code>const density = "@%#*+=-:.";
+
+for (let j = 0; j &lt; video.height; j++) {
+  for (let i = 0; i &lt; video.width; i++) {
+    const pixelIndex = (i + j * video.width) * 4;
+    const r = video.pixels[pixelIndex + 0];
+    const g = video.pixels[pixelIndex + 1];
+    const b = video.pixels[pixelIndex + 2];
+    <i>//เปลี่ยนค่าสีทั้งหมดเป็นความสว่าง</i>
+    let avg = (r + g + b) / 3;
+    if (fullblack) {
+      if (avg &gt; 127) {
+        avg = 255;
+      } else {
+        avg = 0;
+      }
+    }
+    <i>//นำค่าความสว่างมาแล้วแทนที่ pixel ต่าง ๆ</i>
+    const len = density.length;
+    const charIndex = floor(map(avg, 0, 255, len, 0));
+    const c = density.charAt(charIndex);
+    if (c == "") asciiImage += "&amp;nbsp;";
+    else asciiImage += c;
+  }
+  asciiImage += "&lt;br/&gt;";
+}
+asciiDiv.html(asciiImage);</code></pre>
+        <h3>Flowchart การทำงาน</h3>
+        <ol class="flow">
+          <li class="end"><div class="node">อ่านสีแดง เขียว น้ำเงิน ของพิกเซล</div></li>
+          <li><div class="node">ความสว่าง = (r + g + b) ÷ 3</div></li>
+          <li class="ask forked"><div class="node">เปิดโหมด fullblack อยู่ไหม?</div></li>
+          <li class="fork">
+            <div class="node"><b>ใช่</b>ปัดเป็นขาวสุด (255) หรือดำสุด (0)</div>
+            <div class="node"><b>ไม่ใช่</b>ใช้ความสว่างเดิม</div>
+          </li>
+          <li><div class="node">แปลงความสว่างเป็นลำดับตัวอักษรใน density</div></li>
+          <li class="ask forked"><div class="node">มืดสนิทไหม?</div></li>
+          <li class="fork">
+            <div class="node"><b>ใช่</b>เว้นว่าง (&amp;nbsp;)</div>
+            <div class="node"><b>ไม่ใช่</b>ใส่ตัวอักษรที่ตรงกับความสว่าง</div>
+          </li>
+          <li class="ask" data-down="ครบ">
+            <div class="node">ครบทุกพิกเซลแล้วไหม?</div>
+            <span class="exit">ยัง</span>
+            <div class="node side">↺ กลับไปอ่านพิกเซลถัดไป</div>
+          </li>
+          <li class="end"><div class="node">แสดงตัวอักษรทั้งหมดเป็นหนึ่งเฟรม</div></li>
+        </ol>
+        <h3>อธิบายทีละขั้น</h3>
+        <ol class="code-points">
+          <li>เฉลี่ยสามสีให้เหลือตัวเลขเดียว คือความสว่างตั้งแต่ 0 ถึง 255</li>
+          <li>
+            <code>map()</code> เทียบความสว่างกับลำดับตัวอักษร เช่น 255 ได้ลำดับ 0 คือ <code>@</code> ส่วน 100 ได้ลำดับ 5 คือ
+            <code>=</code>
+          </li>
+          <li>ความสว่าง 0 จะได้ลำดับ 9 ซึ่งเลยตัวสุดท้ายไปแล้ว โค้ดจึงใส่ช่องว่างแทน</li>
+          <li>
+            โหมด <code>fullblack</code> เปิดไว้ตั้งแต่แรก ภาพจึงมีแค่ <code>@</code> กับช่องว่าง กดปุ่ม C
+            เพื่อสลับไปดูแบบไล่ความสว่างได้
+          </li>
+        </ol>
+        <p>
+          หลังจากนั้นก็นำภาพที่ได้จากการแปลงเป็น ASCII art มา Display ใน div เป็น Frame ต่าง ๆ และกลายเป็นวิดีโอภาพเคลื่อนไหว
+        </p>
+      </section>
+      <a
+        class="next-page-link"
+        href="https://github.com/Saridpon/BadApple-In-P5.JS"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        View GitHub repository <span>↗</span>
+      </a>
+    </main>
+    <footer>
+      <span>© 2026 Saritphon's Portfolio</span>
+      <a href="work.html">All work</a>
+      <span>Bad Apple process</span>
+    </footer>
+  </body>
 </html>
